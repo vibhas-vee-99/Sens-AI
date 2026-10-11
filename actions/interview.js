@@ -38,7 +38,7 @@ export async function generateQuiz(questionCount = 20) {
           ? questionCount - i * batchSize
           : batchSize;
         return groq.chat.completions.create({
-          model: "llama-3.3-70b-versatile",
+          model: "openai/gpt-oss-120b",
           messages: [{ role: "user", content: prompt(count) }],
         });
       })
@@ -99,7 +99,7 @@ export async function saveQuizResult(questions, answers, score) {
 
     try {
       const tipResult = await groq.chat.completions.create({
-        model: "llama-3.3-70b-versatile",
+        model: "openai/gpt-oss-120b",
         messages: [{ role: "user", content: improvementPrompt }],
       });
       improvementTip = tipResult.choices[0]?.message?.content.trim();

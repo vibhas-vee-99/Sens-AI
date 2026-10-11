@@ -75,7 +75,7 @@ export async function saveCustomQuizResult(questions, answers, score, meta) {
 
     try {
       const tipResult = await groq.chat.completions.create({
-        model: "llama-3.3-70b-versatile",
+        model: "openai/gpt-oss-120b",
         messages: [{ role: "user", content: `The user got these ${meta.language} - ${meta.topic} questions wrong:\n${wrongQuestionsText}\nProvide a concise improvement tip under 2 sentences.` }],
       });
       improvementTip = tipResult.choices[0]?.message?.content.trim();
