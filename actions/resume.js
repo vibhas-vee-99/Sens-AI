@@ -7,30 +7,51 @@ import Groq from "groq-sdk";
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
-export async function saveResume(content) {
+async function currentResumeUser() {
   const { userId } = await auth();
   if (!userId) throw new Error("Unauthorized");
-  const user = await db.user.findUnique({ where: { clerkUserId: userId } });
+  const user = await db.user.findUnique({ where: { clerkUserId: userId }, select: { id: true } });
   if (!user) throw new Error("User not found");
-  try {
-    const resume = await db.resume.upsert({
-      where: { userId: user.id },
-      update: { content },
-      create: { userId: user.id, content },
-    });
-    revalidatePath("/resume");
-    return resume;
-  } catch (error) {
-    throw new Error("Failed to save resume");
-  }
+  return user.id;
 }
 
-export async function getResume() {
-  const { userId } = await auth();
-  if (!userId) throw new Error("Unauthorized");
-  const user = await db.user.findUnique({ where: { clerkUserId: userId } });
-  if (!user) throw new Error("User not found");
-  return await db.resume.findUnique({ where: { userId: user.id } });
+export async function saveResume(content, versionId) {
+  const userId = await currentResumeUser();
+  if (typeof content !== "string" || !content.trim()) throw new Error("Empty résumé");
+  const resume = versionId
+    ? await db.resumeVersion.update({ where: { id: versionId, userId }, data: { content } })
+    : await db.resume.upsert({ where: { userId }, update: { content }, create: { userId, content } });
+  revalidatePath("/resume");
+  return resume;
+}
+
+export async function getResume(versionId) {
+  const userId = await currentResumeUser();
+  if (versionId) return db.resumeVersion.findFirst({ where: { id: versionId, userId } });
+  return db.resume.findUnique({ where: { userId } });
+}
+
+export async function listResumeVersions() {
+  const userId = await currentResumeUser();
+  return db.resumeVersion.findMany({ where: { userId }, select: { id: true, name: true }, orderBy: { name: "asc" } });
+}
+
+export async function createResumeVersion(name, content) {
+  const userId = await currentResumeUser();
+  if (typeof name !== "string" || !name.trim() || name.trim().length > 80 ||
+      typeof content !== "string" || !content.trim()) {
+    return { error: "Add résumé content and a version name of up to 80 characters." };
+  }
+  try {
+    const version = await db.resumeVersion.create({
+      data: { userId, name: name.trim(), content }, select: { id: true },
+    });
+    revalidatePath("/resume");
+    return version;
+  } catch (error) {
+    if (error.code === "P2002") return { error: "You already have a version with this name." };
+    throw error;
+  }
 }
 
 export async function improveWithAI({ current, type }) {

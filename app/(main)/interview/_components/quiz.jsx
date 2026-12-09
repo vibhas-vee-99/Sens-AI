@@ -18,7 +18,7 @@ import QuizResult from "./quiz-result";
 import useFetch from "@/hooks/use-fetch";
 import { BarLoader } from "react-spinners";
 
-export default function Quiz() {
+export default function Quiz({ initialTopic }) {
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState([]);
   const [showExplanation, setShowExplanation] = useState(false);
@@ -119,6 +119,7 @@ export default function Quiz() {
   if (!quizData) {
     return (
       <QuizSettingsForm
+        initialTopic={initialTopic}
         profileMode
         loading={generatingQuiz}
         onStart={({ numQuestions, ...settings }) => generateQuizFn(numQuestions, settings)}

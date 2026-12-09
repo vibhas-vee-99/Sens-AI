@@ -18,13 +18,16 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-import { saveResume } from "@/actions/resume";
+import { useRouter } from "next/navigation";
+import { createResumeVersion, saveResume } from "@/actions/resume";
 import { EntryForm } from "./entry-form";
 import { useUser } from "@clerk/nextjs";
 import { entriesToMarkdown } from "@/app/lib/helper";
 import { resumeSchema } from "@/app/lib/schema";
 
-export default function ResumeBuilder({ initialContent }) {
+export default function ResumeBuilder({ initialContent, versionId, versions }) {
+  const router = useRouter();
+  const [versionName, setVersionName] = useState("");
   const [activeTab, setActiveTab] = useState(initialContent ? "preview" : "edit");
   const [previewContent, setPreviewContent] = useState(initialContent ?? "");
   const [isSaving, setIsSaving] = useState(false);
@@ -119,10 +122,31 @@ export default function ResumeBuilder({ initialContent }) {
     savingRef.current = true;
     setIsSaving(true);
     try {
-      await saveResume(content);
+      await saveResume(content, versionId);
       toast.success("Résumé saved.");
     } catch {
       toast.error("Couldn’t save your résumé. Your edits are still here. Try again.");
+    } finally {
+      savingRef.current = false;
+      setIsSaving(false);
+    }
+  };
+
+  const duplicateVersion = async (event) => {
+    event.preventDefault();
+    if (savingRef.current) return;
+    const content = activeTab === "edit" ? contentFromForm(getValues()) : previewContent;
+    savingRef.current = true;
+    setIsSaving(true);
+    try {
+      const copy = await createResumeVersion(versionName, content);
+      if (copy.error) toast.error(copy.error);
+      else {
+        toast.success("Résumé version created.");
+        router.push("/resume?version=" + encodeURIComponent(copy.id));
+      }
+    } catch {
+      toast.error("Couldn’t create the version. Try again.");
     } finally {
       savingRef.current = false;
       setIsSaving(false);
@@ -163,6 +187,23 @@ export default function ResumeBuilder({ initialContent }) {
             Download PDF
           </Button>
         </div>
+      </div>
+
+      <div className="flex flex-wrap items-end gap-4 rounded-xl border p-4">
+        <label className="grid gap-1 text-sm font-medium">Editing version
+          <select value={versionId || ""} disabled={isSaving} className="h-9 rounded-md border bg-background px-2"
+            onChange={event => router.push(event.target.value ? "/resume?version=" + encodeURIComponent(event.target.value) : "/resume")}>
+            <option value="">Main résumé</option>
+            {versions.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}
+          </select>
+        </label>
+        <form onSubmit={duplicateVersion} className="flex flex-wrap items-end gap-2">
+          <label className="grid gap-1 text-sm font-medium">New version name
+            <Input value={versionName} required maxLength={80} placeholder="e.g. Backend Engineer"
+              onChange={event => setVersionName(event.target.value)} />
+          </label>
+          <Button type="submit" variant="outline" disabled={isSaving || !versionName.trim()}>Save as copy</Button>
+        </form>
       </div>
 
       <Tabs value={activeTab} onValueChange={changeTab}>

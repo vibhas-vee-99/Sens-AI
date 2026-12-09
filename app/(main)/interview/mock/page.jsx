@@ -3,7 +3,8 @@ import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Quiz from "../_components/quiz";
 
-export default function MockInterviewPage() {
+export default async function MockInterviewPage({ searchParams }) {
+  const { topic } = await searchParams;
   return (
     <div className="container mx-auto space-y-4 py-6">
       <div className="flex flex-col space-y-2 mx-2">
@@ -22,7 +23,7 @@ export default function MockInterviewPage() {
         </div>
       </div>
 
-      <Quiz />
+      <Quiz initialTopic={typeof topic === "string" ? topic.slice(0, 200) : ""} />
     </div>
   );
 }

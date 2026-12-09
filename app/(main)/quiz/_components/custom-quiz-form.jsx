@@ -37,9 +37,9 @@ export default function CustomQuizForm({ onStart, loading }) {
   );
 }
 
-export function QuizSettingsForm({ onStart, loading, profileMode = false }) {
+export function QuizSettingsForm({ onStart, loading, profileMode = false, initialTopic = "" }) {
   const [language, setLanguage] = useState("");
-  const [topic, setTopic] = useState("");
+  const [topic, setTopic] = useState(initialTopic);
   const [difficulty, setDifficulty] = useState(profileMode ? "Medium" : "");
   const [numQuestions, setNumQuestions] = useState(20);
 

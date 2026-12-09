@@ -37,6 +37,9 @@ export default async function InterviewPrepPage() {
             </Link>
           </Button>
         </div>
+        <Link href="/interview/job" className="inline-block font-medium underline underline-offset-4">
+          Practice for a job posting
+        </Link>
         <StatsCards assessments={serialized} />
         <PerformanceChart assessments={serialized} />
         <QuizList assessments={serialized} />

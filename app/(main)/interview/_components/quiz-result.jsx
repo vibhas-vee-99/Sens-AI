@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import MissedQuestionPractice from "@/components/missed-question-practice";
 import { Trophy, CheckCircle2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CardContent, CardFooter } from "@/components/ui/card";
@@ -10,7 +12,10 @@ export default function QuizResult({
   hideStartNew = false,
   onStartNew,
 }) {
+  const [retrying, setRetrying] = useState(false);
   if (!result) return null;
+  const missed = result.questions.filter(question => !question.isCorrect);
+  if (retrying) return <MissedQuestionPractice questions={missed} onClose={() => setRetrying(false)} />;
 
   return (
     <div className="mx-auto">
@@ -25,6 +30,10 @@ export default function QuizResult({
           <h3 className="text-2xl font-bold">{result.quizScore.toFixed(1)}%</h3>
           <Progress value={result.quizScore} className="w-full" />
         </div>
+
+        {missed.length > 0 && (
+          <Button onClick={() => setRetrying(true)}>Retry missed questions ({missed.length})</Button>
+        )}
 
         {/* Improvement Tip */}
         {result.improvementTip && (
