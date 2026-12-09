@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Play, SlidersHorizontal } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { getAssessments } from "@/actions/interview";
 import StatsCards from "./_components/stats-cards";
 import PerformanceChart from "./_components/performace-chart";
@@ -21,15 +23,19 @@ export default async function InterviewPrepPage() {
         </h1>
       </div>
       <div className="space-y-6">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Link href="/interview/mock" className="rounded-xl border p-5 hover:border-primary focus-visible:outline-primary">
-            <h2 className="text-lg font-semibold">Practice with my skills</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Use the industry and skills from your profile.</p>
-          </Link>
-          <Link href="/quiz?mode=new" className="rounded-xl border p-5 hover:border-primary focus-visible:outline-primary">
-            <h2 className="text-lg font-semibold">Customize my quiz</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Choose the language, topic, difficulty, and number of questions.</p>
-          </Link>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Button asChild size="lg" className="h-11">
+            <Link href="/interview/mock">
+              <Play aria-hidden="true" />
+              Practice with my skills
+            </Link>
+          </Button>
+          <Button asChild size="lg" variant="outline" className="h-11 border-foreground/40">
+            <Link href="/quiz?mode=new">
+              <SlidersHorizontal aria-hidden="true" />
+              Customize my quiz
+            </Link>
+          </Button>
         </div>
         <StatsCards assessments={serialized} />
         <PerformanceChart assessments={serialized} />
