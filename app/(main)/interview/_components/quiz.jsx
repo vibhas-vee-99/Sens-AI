@@ -13,6 +13,7 @@ import {
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { generateQuiz, saveQuizResult } from "@/actions/interview";
+import { QuizSettingsForm } from "../../quiz/_components/custom-quiz-form";
 import QuizResult from "./quiz-result";
 import useFetch from "@/hooks/use-fetch";
 import { BarLoader } from "react-spinners";
@@ -28,6 +29,7 @@ export default function Quiz() {
     loading: generatingQuiz,
     fn: generateQuizFn,
     data: quizData,
+    setData: setQuizData,
   } = useFetch(generateQuiz);
 
   const {
@@ -40,7 +42,7 @@ export default function Quiz() {
   useEffect(() => {
     if (quizData) {
       setAnswers(new Array(quizData.length).fill(null));
-      setTimeLeft(20 * 60); // 20 minutes
+      setTimeLeft(quizData.length * 60);
     }
   }, [quizData]);
 
@@ -102,13 +104,9 @@ export default function Quiz() {
     setAnswers([]);
     setShowExplanation(false);
     setTimeLeft(null);
-    generateQuizFn(20);
+    setQuizData(null);
     setResultData(null);
   };
-
-  if (generatingQuiz) {
-    return <BarLoader className="mt-4" width={"100%"} color="gray" />;
-  }
 
   if (resultData) {
     return (
@@ -120,22 +118,11 @@ export default function Quiz() {
 
   if (!quizData) {
     return (
-      <Card className="mx-2">
-        <CardHeader>
-          <CardTitle>Ready to test your knowledge?</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-muted-foreground">
-            This quiz contains 20 questions specific to your industry and
-            skills. You have 20 minutes to complete it.
-          </p>
-        </CardContent>
-        <CardFooter>
-          <Button onClick={() => generateQuizFn(20)} className="w-full">
-            Start Quiz
-          </Button>
-        </CardFooter>
-      </Card>
+      <QuizSettingsForm
+        profileMode
+        loading={generatingQuiz}
+        onStart={({ numQuestions, ...settings }) => generateQuizFn(numQuestions, settings)}
+      />
     );
   }
 

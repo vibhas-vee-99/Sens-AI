@@ -6,8 +6,17 @@ import Groq from "groq-sdk";
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
-export async function generateQuiz(questionCount = 20) {
-  questionCount = Number(questionCount) || 20;
+export async function generateQuiz(questionCount = 20, settings = {}) {
+  questionCount = Number(questionCount);
+  if (!Number.isInteger(questionCount) || questionCount < 1 || questionCount > 75) {
+    throw new Error("Choose between 1 and 75 questions.");
+  }
+  const { language = "", topic = "", difficulty = "Medium" } = settings;
+  if (typeof topic !== "string" || topic.length > 200 ||
+      typeof language !== "string" || language.length > 50 ||
+      !["Easy", "Medium", "Hard"].includes(difficulty)) {
+    throw new Error("Invalid quiz settings.");
+  }
   const { userId } = await auth();
   if (!userId) throw new Error("Unauthorized");
 
@@ -27,6 +36,9 @@ export async function generateQuiz(questionCount = 20) {
 
   const prompt = (count) => `
     Generate ${count} MCQs for a ${user.industry} professional. ${skillsText}
+    Difficulty: ${difficulty}.
+    ${language ? `Use ${language} as the programming language.` : ""}
+    ${topic ? `Focus on this topic: ${topic}.` : ""}
     Return JSON only, no extra text:
     {"questions":[{"question":"","options":["","","",""],"correctAnswer":"","explanation":""}]}
   `;
@@ -50,6 +62,7 @@ export async function generateQuiz(questionCount = 20) {
       return JSON.parse(cleaned).questions;
     });
 
+    if (allQuestions.length < questionCount) throw new Error("Incomplete quiz");
     return allQuestions.slice(0, questionCount);
   } catch (error) {
     console.error("Error generating quiz:", error);

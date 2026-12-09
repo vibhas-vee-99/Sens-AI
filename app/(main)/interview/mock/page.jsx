@@ -10,14 +10,14 @@ export default function MockInterviewPage() {
         <Link href="/interview">
           <Button variant="link" className="gap-2 pl-0">
             <ArrowLeft className="h-4 w-4" />
-            Back to Interview Preparation
+            Back to Interview Practice
           </Button>
         </Link>
 
         <div>
-          <h1 className="text-6xl font-bold gradient-title">Mock Interview</h1>
+          <h1 className="text-4xl md:text-6xl font-bold gradient-title">Practice with my skills</h1>
           <p className="text-muted-foreground">
-            Test your knowledge with industry-specific questions
+            Start with your profile or narrow your practice to a language and topic.
           </p>
         </div>
       </div>
