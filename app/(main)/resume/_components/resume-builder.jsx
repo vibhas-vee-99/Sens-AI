@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useRef } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -19,14 +19,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { saveResume } from "@/actions/resume";
 import { EntryForm } from "./entry-form";
-import useFetch from "@/hooks/use-fetch";
 import { useUser } from "@clerk/nextjs";
 import { entriesToMarkdown } from "@/app/lib/helper";
 import { resumeSchema } from "@/app/lib/schema";
 
 export default function ResumeBuilder({ initialContent }) {
-  const [activeTab, setActiveTab] = useState("edit");
-  const [previewContent, setPreviewContent] = useState(initialContent);
+  const [activeTab, setActiveTab] = useState(initialContent ? "preview" : "edit");
+  const [previewContent, setPreviewContent] = useState(initialContent ?? "");
+  const [isSaving, setIsSaving] = useState(false);
+  const savingRef = useRef(false);
+  const lastFormMarkdown = useRef("");
   const { user } = useUser();
   const [resumeMode, setResumeMode] = useState("preview");
 
@@ -34,7 +36,7 @@ export default function ResumeBuilder({ initialContent }) {
     control,
     register,
     handleSubmit,
-    watch,
+    getValues,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(resumeSchema),
@@ -48,40 +50,7 @@ export default function ResumeBuilder({ initialContent }) {
     },
   });
 
-  const {
-    loading: isSaving,
-    fn: saveResumeFn,
-    data: saveResult,
-    error: saveError,
-  } = useFetch(saveResume);
-
-  // Watch form fields for preview updates
-  const formValues = watch();
-
-  useEffect(() => {
-    if (initialContent) setActiveTab("preview");
-  }, [initialContent]);
-
-  // Update preview content when form values change
-  useEffect(() => {
-    if (activeTab === "edit") {
-      const newContent = getCombinedContent();
-      setPreviewContent(newContent ? newContent : initialContent);
-    }
-  }, [formValues, activeTab]);
-
-  // Handle save result
-  useEffect(() => {
-    if (saveResult && !isSaving) {
-      toast.success("Resume saved successfully!");
-    }
-    if (saveError) {
-      toast.error(saveError.message || "Failed to save resume");
-    }
-  }, [saveResult, saveError, isSaving]);
-
-  const getContactMarkdown = () => {
-    const { contactInfo } = formValues;
+  const getContactMarkdown = (contactInfo) => {
     const parts = [];
     if (contactInfo.email) parts.push(`📧 ${contactInfo.email}`);
     if (contactInfo.mobile) parts.push(`📱 ${contactInfo.mobile}`);
@@ -90,15 +59,14 @@ export default function ResumeBuilder({ initialContent }) {
     if (contactInfo.twitter) parts.push(`🐦 [Twitter](${contactInfo.twitter})`);
 
     return parts.length > 0
-      ? `## <div align="center">${user.fullName}</div>
+      ? `## <div align="center">${user?.fullName ?? ""}</div>
         \n\n<div align="center">\n\n${parts.join(" | ")}\n\n</div>`
       : "";
   };
 
-  const getCombinedContent = () => {
-    const { summary, skills, experience, education, projects } = formValues;
+  const getCombinedContent = ({ contactInfo, summary, skills, experience, education, projects }) => {
     return [
-      getContactMarkdown(),
+      getContactMarkdown(contactInfo),
       summary && `## Professional Summary\n\n${summary}`,
       skills && `## Skills\n\n${skills}`,
       entriesToMarkdown(experience, "Work Experience"),
@@ -141,19 +109,43 @@ export default function ResumeBuilder({ initialContent }) {
       setIsGenerating(false);
     }
   };
-  const onSubmit = async (data) => {
-    try {
-      const formattedContent = previewContent
-        .replace(/\n/g, "\n") // Normalize newlines
-        .replace(/\n\s*\n/g, "\n\n") // Normalize multiple newlines to double newlines
-        .trim();
+  const contentFromForm = (values) => {
+    const markdown = getCombinedContent(values);
+    if (markdown === lastFormMarkdown.current) return previewContent;
+    lastFormMarkdown.current = markdown;
+    setPreviewContent(markdown);
+    return markdown;
+  };
 
-      console.log(previewContent, formattedContent);
-      await saveResumeFn(previewContent);
-    } catch (error) {
-      console.error("Save error:", error);
+  const changeTab = (tab) => {
+    if (activeTab === "edit" && tab === "preview") contentFromForm(getValues());
+    setActiveTab(tab);
+  };
+
+  const persistContent = async (content) => {
+    if (savingRef.current) return;
+    if (!content?.trim()) {
+      toast.error("Add some résumé content before saving.");
+      return;
+    }
+
+    savingRef.current = true;
+    setIsSaving(true);
+    try {
+      await saveResume(content);
+      toast.success("Résumé saved.");
+    } catch {
+      toast.error("Couldn’t save your résumé. Your edits are still here. Try again.");
+    } finally {
+      savingRef.current = false;
+      setIsSaving(false);
     }
   };
+
+  const saveForm = handleSubmit(
+    (values) => persistContent(contentFromForm(values)),
+    () => toast.error("Check the highlighted fields before saving.")
+  );
 
   return (
     <div data-color-mode="dark" className="space-y-4">
@@ -164,7 +156,7 @@ export default function ResumeBuilder({ initialContent }) {
         <div className="space-x-2">
           <Button
             variant="destructive"
-            onClick={handleSubmit(onSubmit)}
+            onClick={activeTab === "edit" ? saveForm : () => persistContent(previewContent)}
             disabled={isSaving}
           >
             {isSaving ? (
@@ -195,14 +187,14 @@ export default function ResumeBuilder({ initialContent }) {
         </div>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
+      <Tabs value={activeTab} onValueChange={changeTab}>
         <TabsList>
           <TabsTrigger value="edit">Form</TabsTrigger>
           <TabsTrigger value="preview">Markdown</TabsTrigger>
         </TabsList>
 
         <TabsContent value="edit">
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+          <form onSubmit={saveForm} className="space-y-8">
             {/* Contact Information */}
             <div className="space-y-4">
               <h3 className="text-lg font-medium">Contact Information</h3>
