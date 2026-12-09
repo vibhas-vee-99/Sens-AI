@@ -1,27 +1,27 @@
-import { BrainCircuit, Briefcase, LineChart, ScrollText } from "lucide-react";
+import { Mail, Briefcase, LineChart, ScrollText } from "lucide-react";
 
 export const features = [
   {
-    icon: <BrainCircuit className="w-10 h-10 mb-4 text-primary" />,
-    title: "AI-Powered Career Guidance",
+    icon: <Mail className="w-10 h-10 mb-4 text-primary" />,
+    title: "Cover Letter Generator",
     description:
-      "Get personalized career advice and insights powered by advanced AI technology.",
+      "Draft a cover letter tailored to a job description and your experience.",
   },
   {
     icon: <Briefcase className="w-10 h-10 mb-4 text-primary" />,
-    title: "Interview Preparation",
+    title: "Interview Practice",
     description:
-      "Practice with role-specific questions and get instant feedback to improve your performance.",
+      "Practice with your profile skills or choose the topic, difficulty, and quiz length.",
   },
   {
     icon: <LineChart className="w-10 h-10 mb-4 text-primary" />,
     title: "Industry Insights",
     description:
-      "Stay ahead with real-time industry trends, salary data, and market analysis.",
+      "Explore weekly insights into industry trends, salaries, and in-demand skills.",
   },
   {
     icon: <ScrollText className="w-10 h-10 mb-4 text-primary" />,
-    title: "Smart Resume Creation",
+    title: "Resume Builder",
     description: "Generate ATS-optimized resumes with AI assistance.",
   },
 ];

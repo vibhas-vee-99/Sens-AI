@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { format } from "date-fns";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
 import {
   Card,
   CardContent,
@@ -27,19 +27,12 @@ export default function QuizList({ assessments }) {
     <>
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle className="gradient-title text-3xl md:text-4xl">
-                Recent Quizzes
-              </CardTitle>
-              <CardDescription>
-                Review your past quiz performance
-              </CardDescription>
-            </div>
-            <Button onClick={() => router.push("/interview/mock")}>
-              Start New Quiz
-            </Button>
-          </div>
+          <CardTitle className="gradient-title text-3xl md:text-4xl">
+            Recent Quizzes
+          </CardTitle>
+          <CardDescription>
+            Review your past performance or <Link href="/quiz" className="underline">view custom quizzes</Link>.
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">

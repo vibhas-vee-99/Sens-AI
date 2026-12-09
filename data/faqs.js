@@ -2,7 +2,7 @@ export const faqs = [
   {
     question: "What makes Sensai unique as a career development tool?",
     answer:
-      "Sensai combines AI-powered career tools with industry-specific insights to help you advance your career. Our platform offers three main features: an intelligent resume builder, a cover letter generator, and an adaptive interview preparation system. Each tool is tailored to your industry and skills, providing personalized guidance for your professional journey.",
+      "Sensai combines AI-powered career tools with industry-specific insights to help you advance your career. The four tools are Resume Builder, Cover Letter Generator, Interview Practice, and Industry Insights. For interview practice, use your profile skills or customize your quiz. Each tool is tailored to your industry and skills, providing personalized guidance for your professional journey.",
   },
   {
     question: "How does Sensai create tailored content?",

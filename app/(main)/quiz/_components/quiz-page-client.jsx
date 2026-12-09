@@ -8,9 +8,9 @@ import QuizList from "./quiz-list";
 import { BarLoader } from "react-spinners";
 import useFetch from "@/hooks/use-fetch";
 
-export default function QuizPageClient({ assessments }) {
+export default function QuizPageClient({ assessments, startNew }) {
   const [meta, setMeta] = useState(null);
-  const [showForm, setShowForm] = useState(!assessments?.length);
+  const [showForm, setShowForm] = useState(startNew || !assessments?.length);
 
   const {
     loading: generatingQuiz,
