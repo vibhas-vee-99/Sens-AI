@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
+import { createPortal, flushSync } from "react-dom";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -77,44 +78,30 @@ export default function ResumeBuilder({ initialContent }) {
       .join("\n\n");
   };
 
-  const [isGenerating, setIsGenerating] = useState(false);
+  const [printContent, setPrintContent] = useState(null);
 
- const generatePDF = async () => {
-    setIsGenerating(true);
-    try {
-      const printWindow = window.open("", "_blank");
-      printWindow.document.write(`
-        <html>
-          <head>
-            <title>Resume</title>
-            <style>
-              body { font-family: sans-serif; padding: 40px; color: black; background: white; }
-              h1, h2, h3 { color: black; }
-            </style>
-          </head>
-          <body>
-            ${document.getElementById("resume-pdf").innerHTML}
-          </body>
-        </html>
-      `);
-      printWindow.document.close();
-      printWindow.focus();
-      setTimeout(() => {
-        printWindow.print();
-        printWindow.close();
-      }, 500);
-    } catch (error) {
-      console.error("PDF generation error:", error);
-    } finally {
-      setIsGenerating(false);
-    }
-  };
   const contentFromForm = (values) => {
     const markdown = getCombinedContent(values);
     if (markdown === lastFormMarkdown.current) return previewContent;
     lastFormMarkdown.current = markdown;
     setPreviewContent(markdown);
     return markdown;
+  };
+
+  const generatePDF = () => {
+    const content = activeTab === "edit" ? contentFromForm(getValues()) : previewContent;
+    if (!content?.trim()) {
+      toast.error("Add some résumé content before exporting.");
+      return;
+    }
+    try {
+      flushSync(() => setPrintContent(content));
+      window.addEventListener("afterprint", () => setPrintContent(null), { once: true });
+      window.print();
+    } catch {
+      setPrintContent(null);
+      toast.error("Couldn’t open the print dialog. Try again.");
+    }
   };
 
   const changeTab = (tab) => {
@@ -171,18 +158,9 @@ export default function ResumeBuilder({ initialContent }) {
               </>
             )}
           </Button>
-          <Button onClick={generatePDF} disabled={isGenerating}>
-            {isGenerating ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Generating PDF...
-              </>
-            ) : (
-              <>
-                <Download className="h-4 w-4" />
-                Download PDF
-              </>
-            )}
+          <Button onClick={generatePDF}>
+            <Download className="h-4 w-4" />
+            Download PDF
           </Button>
         </div>
       </div>
@@ -402,26 +380,23 @@ export default function ResumeBuilder({ initialContent }) {
               preview={resumeMode}
             />
           </div>
-          <div style={{ position: "absolute", left: "-9999px", top: 0 }}>
-            <div id="resume-pdf" data-color-mode="light" style={{
-              background: "white",
-              color: "black",
-              fontFamily: "sans-serif",
-              colorScheme: "light",
-              width: "794px",
-              padding: "40px"
-            }}>
-              <MDEditor.Markdown
-                source={previewContent}
-                style={{
-                  background: "white",
-                  color: "black",
-                }}
-              />
-            </div>
-          </div>
         </TabsContent>
       </Tabs>
+      {printContent !== null && createPortal(
+        <div id="resume-print" data-color-mode="light">
+          <style>{`
+            #resume-print { display: none; }
+            @media print {
+              @page { margin: 15mm; }
+              body > :not(#resume-print) { display: none !important; }
+              #resume-print { display: block; background: white; color: black; }
+              #resume-print h2, #resume-print h3 { break-after: avoid; }
+            }
+          `}</style>
+          <MDEditor.Markdown source={printContent} style={{ color: "black", background: "white" }} />
+        </div>,
+        document.body
+      )}
     </div>
   );
 }
