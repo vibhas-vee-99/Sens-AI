@@ -23,14 +23,14 @@ export default async function InterviewPrepPage() {
         </h1>
       </div>
       <div className="space-y-6">
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <Button asChild size="lg" className="h-11">
+        <div className="grid gap-3 sm:grid-cols-2 md:gap-4">
+          <Button asChild size="lg" className="h-12 w-full gap-2.5 rounded-lg">
             <Link href="/interview/mock">
               <Play aria-hidden="true" />
               Practice with my skills
             </Link>
           </Button>
-          <Button asChild size="lg" variant="outline" className="h-11 border-foreground/40">
+          <Button asChild size="lg" variant="outline" className="h-12 w-full gap-2.5 rounded-lg border-foreground/40">
             <Link href="/quiz?mode=new">
               <SlidersHorizontal aria-hidden="true" />
               Customize my quiz
