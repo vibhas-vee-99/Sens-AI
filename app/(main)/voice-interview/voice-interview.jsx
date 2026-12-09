@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Mic, FileUp } from "lucide-react";
+import { Mic, FileUp, FileText, SlidersHorizontal, Clock3, CheckCircle2, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,7 +13,7 @@ const fields = [
   ["focus", "Interview type", ["Résumé screening", "Technical", "Behavioral", "Project deep dive", "Mixed"]],
   ["level", "Experience", ["Entry", "Intermediate", "Senior"]],
   ["difficulty", "Difficulty", ["Medium", "Easy", "Hard"]],
-  ["minutes", "Duration", [5, 10, 15, 30]],
+
 ];
 
 async function parsePDF(file) {
@@ -31,7 +31,7 @@ async function parsePDF(file) {
 
 function Report({ report }) {
   return (
-    <div className="space-y-4 py-4">
+    <div className="grid gap-2 py-4 [&>h3]:mt-3 [&>h3]:text-indigo-500 dark:[&>h3]:text-indigo-300 [&>p]:leading-7">
       <h3 className="font-semibold">What worked</h3><p>{report.strength}</p>
       <h3 className="font-semibold">What to improve</h3><p>{report.improvement}</p>
       <h3 className="font-semibold">Practice next</h3><p>{report.practice}</p>
@@ -41,6 +41,7 @@ function Report({ report }) {
 
 export default function VoiceInterview({ userId, versions, elevenLabs }) {
   const [session, setSession] = useState(null);
+  const [sourceName, setSourceName] = useState("");
   const [resume, setResume] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -60,7 +61,7 @@ export default function VoiceInterview({ userId, versions, elevenLabs }) {
     if (!source) return;
     setBusy(true);
     setError("");
-    setResume("");
+    setSourceName("");
     try {
       const text = source instanceof File ? await parsePDF(source)
         : (await getResume(source === "primary" ? undefined : source))?.content;
@@ -69,6 +70,7 @@ export default function VoiceInterview({ userId, versions, elevenLabs }) {
         return;
       }
       setResume(text);
+      setSourceName(source instanceof File ? source.name : source === "primary" ? "Main résumé" : versions.find(v => v.id === source)?.name);
     } catch {
       setError("Couldn’t read this résumé. Try a text PDF under 5 MB and 10 pages, or paste your text.");
     } finally {
@@ -103,13 +105,15 @@ export default function VoiceInterview({ userId, versions, elevenLabs }) {
 
   return (
     <div className="space-y-6">
-      <form className="space-y-6 rounded-2xl border bg-card p-5 md:p-7" onSubmit={event => {
+      <form className="grid gap-5 lg:grid-cols-2" onSubmit={event => {
         event.preventDefault();
         const values = Object.fromEntries(new FormData(event.currentTarget));
         setError("");
         setSession({ ...values, resume: resume.trim(), role: values.role.trim(), premium: values.voice === "ElevenLabs" });
       }}>
-        <div className="grid items-end gap-3 sm:grid-cols-2">
+        <section className="flex min-w-0 flex-col gap-5 rounded-2xl border bg-card p-5 md:p-7">
+          <h2 className="flex items-center gap-3 text-xl font-semibold"><FileText className="text-cyan-600 dark:text-cyan-300" /> Your résumé</h2>
+          <div className="grid items-end gap-3 sm:grid-cols-2">
           <label className="grid min-w-0 gap-2 text-sm font-medium">Saved résumé
             <select className={selectStyle} disabled={busy} value="" onChange={e => load(e.target.value)}>
               <option value="" disabled>Choose a résumé</option>
@@ -117,41 +121,61 @@ export default function VoiceInterview({ userId, versions, elevenLabs }) {
               {versions.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}
             </select>
           </label>
-          <label className="relative flex h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border text-sm font-medium hover:bg-muted focus-within:ring-2">
+          <label className="relative flex h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-cyan-500/50 bg-cyan-500/5 text-sm font-medium hover:bg-cyan-500/15 focus-within:ring-2">
             <FileUp size={17} /> Upload PDF
             <input className="sr-only" type="file" accept=".pdf,application/pdf" disabled={busy}
               onChange={e => { load(e.target.files[0]); e.target.value = ""; }} />
           </label>
         </div>
-        <label className="grid gap-2 text-sm font-medium">Review résumé text
-          <Textarea className="h-36" value={resume} disabled={busy} onChange={e => setResume(e.target.value)}
+        {sourceName && <p className="flex items-center gap-2 text-sm text-emerald-600 dark:text-emerald-300">
+          <CheckCircle2 size={16} /><span className="truncate">{sourceName}</span>
+        </p>}
+        <label className="flex flex-1 flex-col gap-2 text-sm font-medium">Review résumé text
+          <Textarea className="min-h-44 flex-1 field-sizing-fixed resize-y rounded-xl p-4 leading-relaxed" value={resume} disabled={busy} onChange={e => setResume(e.target.value)}
             placeholder={busy ? "Reading résumé…" : "Paste your résumé or check the extracted text here. Remove contact details before starting."} />
           <span className="text-xs text-muted-foreground">{resume.trim().length} / 12,000 characters · Minimum 40</span>
         </label>
         {error && <p role="alert">{error}</p>}
+        </section>
+        <section className="min-w-0 space-y-5 rounded-2xl border bg-card p-5 md:p-7">
+          <h2 className="flex items-center gap-3 text-xl font-semibold"><SlidersHorizontal className="text-indigo-500 dark:text-indigo-300" /> Interview settings</h2>
         <label className="grid gap-2 text-sm font-medium">Target role
           <Input name="role" required pattern=".*\S.*\S.*" maxLength={100} className="h-11" placeholder="Backend engineer" />
         </label>
         <div className="grid gap-4 sm:grid-cols-2">
           {fields.map(([name, title, options]) => (
-            <label key={name} className="grid gap-2 text-sm font-medium">{title}
+            <label key={name} className={name === "focus" ? "grid gap-2 text-sm font-medium sm:col-span-2" : "grid min-w-0 gap-2 text-sm font-medium"}>{title}
               <select name={name} className={selectStyle}>
-                {options.map(value => <option key={value} value={value}>{value}{name === "minutes" ? " minutes" : ""}</option>)}
+                {options.map(value => <option key={value} value={value}>{value}</option>)}
               </select>
             </label>
           ))}
         </div>
+        <fieldset>
+          <legend className="mb-2 flex items-center gap-2 text-sm font-medium"><Clock3 size={15} /> Duration</legend>
+          <div className="grid grid-cols-4 gap-2">
+            {[5, 10, 15, 30].map(minutes => (
+              <label key={minutes} className="cursor-pointer">
+                <input type="radio" className="peer sr-only" name="minutes" value={minutes} defaultChecked={minutes === 5} />
+                <span className="flex h-11 items-center justify-center rounded-lg border text-sm font-medium transition-colors hover:bg-muted peer-checked:border-indigo-400 peer-checked:bg-indigo-500/15 peer-checked:text-indigo-700 peer-focus-visible:ring-2 dark:peer-checked:text-indigo-200">{minutes} min</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
         {elevenLabs && <label className="grid gap-2">Interviewer voice
           <select name="voice" className={selectStyle}><option>Browser</option><option>ElevenLabs</option></select>
           <small>ElevenLabs receives question text. Voice powered by <a href="https://elevenlabs.io" className="underline">ElevenLabs</a>.</small>
         </label>}
-        <p className="text-sm text-muted-foreground">Groq processes your résumé text and spoken answers. The microphone starts after each question. A two-second pause submits your answer. SensAI keeps the last 10 feedback reports in this browser.</p>
-        <Button className="h-12 w-full" disabled={busy || resume.trim().length < 40 || resume.trim().length > 12000}>
-          <Mic /> Start voice interview
+        </section>
+        <div className="flex flex-col items-center gap-5 rounded-2xl border bg-muted/30 p-5 lg:col-span-2 lg:flex-row lg:justify-between">
+        <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">Your mic opens after each question. Two seconds of silence sends your answer. Groq processes your résumé text and voice responses.</p>
+        <Button className="h-12 w-full rounded-xl bg-indigo-600 px-7 text-white hover:bg-indigo-500 disabled:opacity-65 lg:w-auto" disabled={busy || resume.trim().length < 40 || resume.trim().length > 12000}>
+          <Mic /> Start voice interview <ArrowRight />
         </Button>
+        </div>
       </form>
       <details className="rounded-xl border p-5" onToggle={e => { if (e.currentTarget.open) setHistory(loadHistory()); }}>
-        <summary className="cursor-pointer font-semibold">Interview history on this device</summary>
+        <summary className="cursor-pointer font-semibold">Last 10 interviews on this device</summary>
         {!history.length && <p className="pt-3 text-sm">Complete an interview to see feedback here.</p>}
         {history.map(entry => <details key={entry.date} className="mt-3 border-t pt-3">
           <summary className="cursor-pointer">{entry.role} · {new Date(entry.date).toLocaleString()}</summary>

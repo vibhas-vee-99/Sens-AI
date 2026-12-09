@@ -1,0 +1,25 @@
+.wave {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65%;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 9px #8784ff66);
+}
+
+.wave span {
+  flex: 1;
+  border-radius: 100px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wave[data-active="true"] span {
+    animation: speaking 0.7s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes speaking {
+  from { transform: scaleY(0.3); }
+  to { transform: scaleY(1.12); }
+}
