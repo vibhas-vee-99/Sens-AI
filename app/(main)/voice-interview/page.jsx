@@ -15,7 +15,7 @@ export default async function VoicePage() {
         <h1 className="relative text-3xl font-semibold tracking-tight md:text-5xl">AI Voice Interview</h1>
         <p className="relative mt-3 max-w-sm text-sm text-indigo-100">Up to 40 questions including follow-ups, within your selected time.</p>
       </header>
-      <VoiceInterview versions={versions} userId={userId} elevenLabs={Boolean(process.env.ELEVENLABS_API_KEY)} />
+      <VoiceInterview versions={versions} userId={userId} />
     </div>
   );
 }

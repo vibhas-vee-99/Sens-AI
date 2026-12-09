@@ -1,39 +1,32 @@
-export async function readQuestion(text, premium, signal) {
-  if (premium) {
-    try {
-      const response = await fetch("/api/voice", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text }), signal,
-      });
-      if (response.ok) {
-        const url = URL.createObjectURL(await response.blob());
-        const audio = new Audio(url);
-        try {
-          signal.throwIfAborted();
-          await new Promise((resolve, reject) => {
-            audio.onended = resolve;
-            audio.onerror = reject;
-            signal.addEventListener("abort", () => { audio.pause(); resolve(); }, { once: true });
-            audio.play().catch(reject);
-          });
-          return;
-        } finally {
-          URL.revokeObjectURL(url);
-        }
-      }
-    } catch {
-      signal.throwIfAborted();
-    }
-  }
+export async function readQuestion(text, signal) {
   signal.throwIfAborted();
-  if (!window.speechSynthesis) throw new Error("Read the question below and press Record.");
+  const synthesis = window.speechSynthesis;
+  if (!synthesis) throw new Error("Read the question below and press Record.");
   await new Promise((resolve, reject) => {
     const speech = new SpeechSynthesisUtterance(text);
+    function cleanup() {
+      signal.removeEventListener("abort", abort);
+      speech.onend = null;
+      speech.onerror = null;
+    }
+    function abort() {
+      cleanup();
+      synthesis.cancel();
+      resolve();
+    }
     speech.lang = "en-US";
-    speech.onend = resolve;
-    speech.onerror = () => reject(new Error("Voice unavailable. Read the question and press Record."));
-    signal.addEventListener("abort", () => { window.speechSynthesis.cancel(); resolve(); }, { once: true });
-    window.speechSynthesis.speak(speech);
+    speech.onend = () => { cleanup(); resolve(); };
+    speech.onerror = () => {
+      cleanup();
+      reject(new Error("Voice unavailable. Read the question and press Record."));
+    };
+    signal.addEventListener("abort", abort, { once: true });
+    try {
+      synthesis.speak(speech);
+    } catch (error) {
+      cleanup();
+      reject(error);
+    }
   });
 }
 

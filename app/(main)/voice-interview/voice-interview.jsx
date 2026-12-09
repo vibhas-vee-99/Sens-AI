@@ -39,7 +39,7 @@ function Report({ report }) {
   );
 }
 
-export default function VoiceInterview({ userId, versions, elevenLabs }) {
+export default function VoiceInterview({ userId, versions }) {
   const [session, setSession] = useState(null);
   const [sourceName, setSourceName] = useState("");
   const [resume, setResume] = useState("");
@@ -109,7 +109,7 @@ export default function VoiceInterview({ userId, versions, elevenLabs }) {
         event.preventDefault();
         const values = Object.fromEntries(new FormData(event.currentTarget));
         setError("");
-        setSession({ ...values, resume: resume.trim(), role: values.role.trim(), premium: values.voice === "ElevenLabs" });
+        setSession({ ...values, resume: resume.trim(), role: values.role.trim() });
       }}>
         <section className="flex min-w-0 flex-col gap-5 rounded-2xl border bg-card p-5 md:p-7">
           <h2 className="flex items-center gap-3 text-xl font-semibold"><FileText className="text-cyan-600 dark:text-cyan-300" /> Your résumé</h2>
@@ -162,10 +162,6 @@ export default function VoiceInterview({ userId, versions, elevenLabs }) {
             ))}
           </div>
         </fieldset>
-        {elevenLabs && <label className="grid gap-2">Interviewer voice
-          <select name="voice" className={selectStyle}><option>Browser</option><option>ElevenLabs</option></select>
-          <small>ElevenLabs receives question text. Voice powered by <a href="https://elevenlabs.io" className="underline">ElevenLabs</a>.</small>
-        </label>}
         </section>
         <div className="flex flex-col items-center gap-5 rounded-2xl border bg-muted/30 p-5 lg:col-span-2 lg:flex-row lg:justify-between">
         <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">Your mic opens after each question. Two seconds of silence sends your answer. Groq processes your résumé text and voice responses.</p>

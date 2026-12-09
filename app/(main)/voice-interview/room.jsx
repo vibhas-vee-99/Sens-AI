@@ -61,7 +61,7 @@ export default function Room({ settings, onComplete }) {
     const signal = begin();
     setStatus("Speaking");
     try {
-      await readQuestion(text, settings.premium, signal);
+      await readQuestion(text, signal);
       if (!signal.aborted) listen();
     } catch {
       if (!signal.aborted) pause("Voice playback unavailable. Read the question and record or type your answer.");
