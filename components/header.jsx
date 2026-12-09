@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import React from "react";
 import { Button } from "./ui/button";
-import { ChevronDown, FileText, GraduationCap, LayoutDashboard, PenBox, StarsIcon } from "lucide-react";
+import { ChevronDown, FileText, GraduationCap, LayoutDashboard, Mic, PenBox, StarsIcon } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
 import { checkUser } from "@/lib/checkUser";
 
@@ -66,6 +66,12 @@ const Header = async () => {
                   <Link href="/interview" className="flex items-center gap-2">
                     <GraduationCap className="h-4 w-4" />
                     <span>Interview Practice</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/voice-interview" className="flex items-center gap-2">
+                    <Mic className="h-4 w-4" />
+                    <span>AI Voice Interview</span>
                   </Link>
                 </DropdownMenuItem>
               </DropdownMenuContent>
