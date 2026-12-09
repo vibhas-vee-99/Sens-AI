@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Play, SlidersHorizontal } from "lucide-react";
+import { Briefcase, Play, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getAssessments } from "@/actions/interview";
 import StatsCards from "./_components/stats-cards";
@@ -23,7 +23,7 @@ export default async function InterviewPrepPage() {
         </h1>
       </div>
       <div className="space-y-6">
-        <div className="grid gap-3 sm:grid-cols-2 md:gap-4">
+        <div className="grid gap-3 md:grid-cols-3 md:gap-4">
           <Button asChild size="lg" className="h-12 w-full gap-2.5 rounded-lg">
             <Link href="/interview/mock">
               <Play aria-hidden="true" />
@@ -36,10 +36,13 @@ export default async function InterviewPrepPage() {
               Customize my quiz
             </Link>
           </Button>
+          <Button asChild size="lg" variant="outline" className="h-12 w-full gap-2.5 rounded-lg border-foreground/40">
+            <Link href="/interview/job">
+              <Briefcase aria-hidden="true" />
+              Practice for a job posting
+            </Link>
+          </Button>
         </div>
-        <Link href="/interview/job" className="inline-block font-medium underline underline-offset-4">
-          Practice for a job posting
-        </Link>
         <StatsCards assessments={serialized} />
         <PerformanceChart assessments={serialized} />
         <QuizList assessments={serialized} />

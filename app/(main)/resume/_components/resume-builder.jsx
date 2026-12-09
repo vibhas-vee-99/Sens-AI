@@ -164,7 +164,7 @@ export default function ResumeBuilder({ initialContent, versionId, versions }) {
         <h1 className="font-bold gradient-title text-5xl md:text-6xl">
           Resume Builder
         </h1>
-        <div className="space-x-2">
+        <div className="grid w-full grid-cols-2 gap-2 md:w-auto">
           <Button
             variant="destructive"
             onClick={activeTab === "edit" ? saveForm : () => persistContent(previewContent)}
@@ -189,15 +189,15 @@ export default function ResumeBuilder({ initialContent, versionId, versions }) {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-end gap-4 rounded-xl border p-4">
+      <div className="grid items-end gap-4 rounded-xl border p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <label className="grid gap-1 text-sm font-medium">Editing version
-          <select value={versionId || ""} disabled={isSaving} className="h-9 rounded-md border bg-background px-2"
+          <select value={versionId || ""} disabled={isSaving} className="h-9 w-full min-w-0 rounded-md border bg-background px-2"
             onChange={event => router.push(event.target.value ? "/resume?version=" + encodeURIComponent(event.target.value) : "/resume")}>
             <option value="">Main résumé</option>
             {versions.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}
           </select>
         </label>
-        <form onSubmit={duplicateVersion} className="flex flex-wrap items-end gap-2">
+        <form onSubmit={duplicateVersion} className="grid items-end gap-2 lg:grid-cols-[minmax(0,1fr)_auto]">
           <label className="grid gap-1 text-sm font-medium">New version name
             <Input value={versionName} required maxLength={80} placeholder="e.g. Backend Engineer"
               onChange={event => setVersionName(event.target.value)} />
