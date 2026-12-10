@@ -44,9 +44,14 @@ export default function Room({ settings, onComplete }) {
       const body = new FormData();
       body.set("audio", file);
       const response = await fetch("/api/voice", { method: "POST", body, signal });
-      const result = await response.json();
       if (signal.aborted) return;
-      if (!result.text) return pause(result.error || "No words detected. Try again.");
+      if (response.status === 401) return pause("Sign in again to continue.");
+      const result = await response.json().catch(() => ({}));
+      if (signal.aborted) return;
+      if (!response.ok) return pause(result?.error || "Transcription unavailable. Record again or type your answer.");
+      if (typeof result?.text !== "string" || !result.text.trim()) {
+        return pause(result?.error || "No words detected. Try again.");
+      }
       if (result.text.length > 4000) {
         setDraft(result.text);
         return pause("Shorten this answer to 4,000 characters before sending.");

@@ -7,6 +7,11 @@ import Groq from "groq-sdk";
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
 export const generateAIInsights = async (industry) => {
+  const { userId } = await auth();
+  if (!userId) throw new Error("Unauthorized");
+  if (typeof industry !== "string" || !industry.trim() || industry.length > 200) {
+    throw new Error("Choose a valid industry.");
+  }
   const prompt = `
     Analyze the current state of the ${industry} industry and provide insights in ONLY the following JSON format without any additional notes or explanations:
     {
@@ -53,16 +58,24 @@ export async function getIndustryInsights() {
 
   if (!user) throw new Error("User not found");
 
-  if (!user.industryInsight) {
-    const insights = await generateAIInsights(user.industry);
-    const industryInsight = await db.industryInsight.create({
-      data: {
-        industry: user.industry,
+  const cached = user.industryInsight;
+  if (!cached || new Date(cached.nextUpdate).getTime() <= Date.now()) {
+    try {
+      const insights = await generateAIInsights(user.industry);
+      const data = {
         ...insights,
+        lastUpdated: new Date(),
         nextUpdate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-      },
-    });
-    return industryInsight;
+      };
+      return await db.industryInsight.upsert({
+        where: { industry: user.industry },
+        create: { industry: user.industry, ...data },
+        update: data,
+      });
+    } catch (error) {
+      if (!cached) throw error;
+      console.error("Industry insight refresh failed; serving cached insights.");
+    }
   }
 
   return user.industryInsight;
