@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# SENS-AI
 
-## Getting Started
+SENS-AI is a career prep app for building résumés, practicing interviews, and preparing for specific job postings. Sign in and complete onboarding to set your industry and skills.
 
-First, run the development server:
+## What you can do
+
+| Feature | How it works |
+| --- | --- |
+| Industry dashboard | Explore AI-generated salary estimates, hiring trends, and recommended skills for your industry. |
+| Résumé builder | Write and improve your résumé, save named versions, and print or save a PDF. |
+| Interview practice | Generate a quiz from your profile skills or choose the skills and question count yourself. Review past results to track progress. |
+| Job posting practice | Compare a saved résumé with a pasted job description and see which requested skills are supported by the résumé. |
+| AI voice interview | Upload a text-based résumé PDF, select a saved résumé, or paste résumé text. Choose a role, focus, difficulty, and duration, then answer spoken questions by voice or typing. The interviewer asks follow-ups and provides feedback at the end. |
+| Cover letter generator | Create, edit, and save a cover letter tailored to a job description. |
+
+## Run locally
+
+You'll need Node.js 20.9 or later, npm, a PostgreSQL database, and Clerk and Groq accounts.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/vibhas-vee-99/Sens-AI.git
+cd Sens-AI
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Create a `.env` file in the project root with your own values:
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+```dotenv
+DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE"
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY="your_clerk_publishable_key"
+CLERK_SECRET_KEY="your_clerk_secret_key"
+GROQ_API_KEY="your_groq_api_key"
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Keep `.env` out of Git. Apply the checked-in migrations to a database intended for local development, then start the app:
 
-## Learn More
+```bash
+npm ci
+npx prisma migrate deploy
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Open [localhost:3000](http://localhost:3000). For a production build, run `npm run build`. Run `npm run lint` to check the source with ESLint.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## How the app is built
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Next.js App Router and React** handle the UI and server actions. **Clerk** handles sign-in, and **Prisma with PostgreSQL** stores profiles, assessments, résumés, cover letters, and industry insights.
+- **Groq** generates interview questions and feedback and powers other AI features. The browser reads voice interview questions aloud with speech synthesis. `/api/voice` accepts recorded audio and uses Groq Whisper to transcribe it. Microphone access requires browser permission. Typed answers are available when recording is unavailable.
+- **Inngest** serves the weekly industry insight refresh through `/api/inngest`. Register the endpoint with Inngest to run the scheduled job in a deployment.
